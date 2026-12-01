@@ -11,39 +11,39 @@
     el = root;
     card = card || nextCard();
     p1 = p1 || nextP1();
-    root.innerHTML = head('Speaking Cards', 'Draw a Part 2 cue card, run the 1-minute prep and 2-minute talk, then follow up with Part 3.',
-      `<button class="btn primary" id="s-new">🎲 New cue card</button>`) + `
-      <div class="grid g2" style="grid-template-columns:1.4fr 1fr">
-        <div class="grid">
-          <section class="cue" id="s-card"></section>
+    root.innerHTML = head('mic', 'Speaking Cards', 'Draw a Part 2 cue card, run the 1-minute prep and 2-minute talk, then follow up with Part 3.',
+      `<button class="btn primary" id="s-new">${Kit.icon('dice')} New cue card</button>`) + `
+      <div class="grid split-60">
+        <div class="stack">
+          <section class="cue" id="s-card" aria-live="polite"></section>
           <section class="card">
-            <div class="row spread"><h2 style="margin:0">Part 2 timing</h2><span class="pill" id="s-phase">Ready</span></div>
-            <div class="clock" id="s-clock" style="font-size:72px;margin:12px 0">01:00</div>
-            <div class="row" style="justify-content:center">
-              <button class="btn primary" id="s-start">Start 1-min prep</button>
+            <div class="card-head"><h2>Part 2 timing</h2><span class="pill" id="s-phase">Ready</span></div>
+            <div class="clock md" id="s-clock" role="timer">01:00</div>
+            <div class="controls">
+              <button class="btn primary wide" id="s-start">Start 1-min prep</button>
               <button class="btn" id="s-talk">Skip to talk</button>
-              <button class="btn" id="s-stop">Stop</button>
+              <button class="btn ghost" id="s-stop">Stop</button>
             </div>
           </section>
           <section class="card">
-            <h2>Part 3 · Discussion</h2>
+            <div class="card-head"><h2>Part 3 · Discussion</h2><span class="pill navy">Follows this card</span></div>
             <ol class="qlist" id="s-p3"></ol>
           </section>
         </div>
-        <div class="grid" style="align-content:start">
+        <div class="stack">
           <section class="card">
-            <div class="row spread"><h2 style="margin:0">Part 1 · <span id="s-p1t"></span></h2><button class="btn sm" id="s-p1n">Next topic</button></div>
+            <div class="card-head"><h2>Part 1 · <span id="s-p1t"></span></h2><button class="btn sm" id="s-p1n">Next topic ${Kit.icon('right', 'sm')}</button></div>
             <ol class="qlist" id="s-p1"></ol>
           </section>
           <section class="card">
             <h2>Record an answer</h2>
-            <p class="muted small" style="margin-top:0">Recording stays on this computer. Play it back to check fluency and pronunciation.</p>
-            <div class="row"><button class="btn" id="s-rec">● Record</button><span id="s-recst" class="muted small"></span></div>
+            <p class="muted small" style="margin-bottom:12px">The recording stays on this device. Play it back to check fluency and pronunciation.</p>
+            <div class="row"><button class="btn" id="s-rec">${Kit.icon('rec', 'sm')} Record</button><span id="s-recst" class="muted small" aria-live="polite"></span></div>
             <div id="s-play"></div>
           </section>
           <section class="card">
-            <h2>Note space (prep minute)</h2>
-            <textarea id="s-notes" rows="6" placeholder="Key words only: who / what / when / why…"></textarea>
+            <label class="f" for="s-notes" style="font:600 18px var(--font-head);color:var(--ink);margin-bottom:12px">Notes for the prep minute</label>
+            <textarea id="s-notes" rows="5" placeholder="Key words only: who / what / when / why…"></textarea>
           </section>
         </div>
       </div>`;
@@ -58,12 +58,12 @@
   }
 
   function drawCard() {
-    $('#s-card', el).innerHTML = `<span class="pill navy">Part 2 · Cue card</span>
-      <h2 style="margin-top:10px">${esc(card.title)}</h2>
-      <div>You should say:</div>
+    $('#s-card', el).innerHTML = `<span class="pill">Part 2 · Cue card</span>
+      <h2>${esc(card.title)}</h2>
+      <div class="lead">You should say:</div>
       <ul>${card.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
-      <div>${esc(card.explain)}</div>
-      <p class="muted small" style="margin:14px 0 0">You will have to talk about the topic for 1 to 2 minutes. You have one minute to think about what you are going to say.</p>`;
+      <div class="lead">${esc(card.explain)}</div>
+      <p class="note">You will have to talk about the topic for 1 to 2 minutes. You have one minute to think about what you are going to say.</p>`;
     $('#s-p3', el).innerHTML = card.p3.map(q => `<li>${esc(q)}</li>`).join('');
   }
   function drawP1() {
@@ -105,17 +105,17 @@
         stream.getTracks().forEach(t => t.stop()); clearInterval(recTick);
         if (audioUrl) URL.revokeObjectURL(audioUrl);
         audioUrl = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
-        const b = el && $('#s-rec', el); if (b) { b.textContent = '● Record'; $('#s-recst', el).textContent = ''; showAudio(); }
+        const b = el && $('#s-rec', el); if (b) { b.innerHTML = Kit.icon('rec', 'sm') + ' Record'; $('#s-recst', el).textContent = ''; showAudio(); }
       };
       rec.start(); recStart = Date.now();
-      btn.innerHTML = '■ Stop'; st.innerHTML = '<span class="rec-dot"></span> 00:00';
+      btn.innerHTML = Kit.icon('stop', 'sm') + ' Stop'; st.innerHTML = '<span class="rec-dot"></span> 00:00';
       recTick = setInterval(() => { const s = $('#s-recst', el); if (s) s.innerHTML = '<span class="rec-dot"></span> ' + fmt((Date.now() - recStart) / 1000); }, 500);
     } catch (err) {
       st.textContent = 'Microphone not available (' + (err.name || 'blocked') + ').';
     }
   }
   function showAudio() {
-    $('#s-play', el).innerHTML = `<audio controls src="${audioUrl}"></audio><a class="btn sm" download="speaking-answer.webm" href="${audioUrl}">Download</a>`;
+    $('#s-play', el).innerHTML = `<audio controls src="${audioUrl}"></audio><a class="btn sm" style="margin-top:8px" download="speaking-answer.webm" href="${audioUrl}">${Kit.icon('download', 'sm')} Download</a>`;
   }
 
   Kit.tool('speaking', { title: 'Speaking Cards', render, stop() { clearInterval(tick); phase = 'idle'; if (rec && rec.state === 'recording') rec.stop(); } });

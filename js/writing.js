@@ -14,23 +14,25 @@
 
   function render(root) {
     el = root;
-    root.innerHTML = head('Writing Pad', 'Type or paste an answer to see the word count and quick style checks. Work is saved in this browser.',
-      `<div class="seg" id="w-seg">${Object.entries(TASKS).map(([k, t]) => `<button data-t="${k}">${t.name}</button>`).join('')}</div>`) + `
-      <div class="grid g2" style="grid-template-columns:1.6fr 1fr">
-        <div class="grid">
+    const I = Kit.icon;
+    root.innerHTML = head('pen', 'Writing Pad', 'Type or paste an answer to see the word count and quick style checks. Work is saved in this browser.',
+      `<div class="seg" id="w-seg" role="group" aria-label="Task">${Object.entries(TASKS).map(([k, t]) => `<button data-t="${k}" aria-pressed="false">${t.name}</button>`).join('')}</div>`) + `
+      <div class="grid split-60">
+        <div class="stack">
           <section class="card">
-            <div class="row spread"><span class="pill navy" id="w-label"></span>
-              <div class="row"><button class="btn sm" id="w-newp">🎲 New prompt</button><button class="btn sm" id="w-editp">✎ Edit prompt</button></div></div>
-            <p id="w-prompt" style="margin:10px 0 0;font-size:16px"></p>
+            <div class="card-head" style="margin-bottom:0"><span class="pill navy" id="w-label"></span>
+              <div class="row"><button class="btn sm" id="w-newp">${I('dice', 'sm')} New prompt</button><button class="btn sm" id="w-editp">${I('edit', 'sm')} Use my own</button></div></div>
+            <p id="w-prompt" class="prompt"></p>
           </section>
+          <label class="sr" for="w-text">Your answer</label>
           <textarea id="w-text" class="wpad" spellcheck="true" placeholder="Start writing here…"></textarea>
-          <div class="row"><button class="btn" id="w-copy">Copy text</button><button class="btn" id="w-dl">Download .txt</button><button class="btn ghost" id="w-clear">Clear</button></div>
+          <div class="row"><button class="btn" id="w-copy">${I('copy', 'sm')} Copy</button><button class="btn" id="w-dl">${I('download', 'sm')} Download .txt</button><button class="btn ghost" id="w-clear">Clear</button><span class="muted small" id="w-saved" aria-live="polite"></span></div>
         </div>
-        <div class="grid" style="align-content:start">
+        <div class="stack">
           <section class="card">
-            <div class="row spread"><h2 style="margin:0">Timer</h2><span class="muted small" id="w-tlabel"></span></div>
-            <div class="clock" id="w-clock" style="font-size:64px;margin:10px 0">20:00</div>
-            <div class="row" style="justify-content:center"><button class="btn primary" id="w-go">Start</button><button class="btn" id="w-reset">Reset</button></div>
+            <div class="card-head"><h2>Timer</h2><span class="muted small" id="w-tlabel"></span></div>
+            <div class="clock md" id="w-clock" role="timer">20:00</div>
+            <div class="controls"><button class="btn primary wide" id="w-go">Start</button><button class="btn" id="w-reset">Reset</button></div>
           </section>
           <section class="card">
             <div class="stats">
@@ -39,13 +41,13 @@
               <div class="stat"><b id="w-sent">0</b><small>sentences</small></div>
               <div class="stat"><b id="w-avg">0</b><small>words / sentence</small></div>
             </div>
-            <div class="bar"><i id="w-bar"></i></div>
-            <div class="small" id="w-min"></div>
+            <div class="bar" aria-hidden="true"><i id="w-bar"></i></div>
+            <div class="small" id="w-min" aria-live="polite"></div>
           </section>
           <section class="card">
             <h2>Quick checks</h2>
             <ul class="flags" id="w-flags"></ul>
-            <p class="muted small" style="margin:10px 0 0">These are hints, not a band score. A teacher should still mark the four criteria.</p>
+            <p class="muted tiny" style="margin-top:12px">These are hints, not a band score. A teacher should still mark the four criteria.</p>
           </section>
         </div>
       </div>`;
@@ -60,7 +62,7 @@
       const v = prompt('Paste your own prompt:', prompts[task]);
       if (v && v.trim()) { prompts[task] = v.trim(); store.set('writing.prompts', prompts); drawPrompt(); }
     };
-    $('#w-copy', root).onclick = () => navigator.clipboard && navigator.clipboard.writeText(texts[task]);
+    $('#w-copy', root).onclick = () => navigator.clipboard && navigator.clipboard.writeText(texts[task]).then(() => { $('#w-saved').textContent = 'Copied'; setTimeout(() => { const x = $('#w-saved'); if (x) x.textContent = ''; }, 1500); });
     $('#w-dl', root).onclick = () => {
       const blob = new Blob([`IELTS Writing ${TASKS[task].name}\n\n${prompts[task]}\n\n---\n\n${texts[task]}\n\n(${words(texts[task]).length} words)`], { type: 'text/plain' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ielts-writing-${task}.txt`; a.click(); URL.revokeObjectURL(a.href);
@@ -74,7 +76,7 @@
   function setTask(t, keepTimer) {
     const changed = t !== task; task = t;
     if (changed || !keepTimer) { pause(); left = TASKS[t].secs; }
-    $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    $$('[data-t]', el).forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t); });
     $('#w-text', el).value = texts[t] || '';
     drawPrompt(); analyse(); drawClock();
   }
@@ -105,7 +107,7 @@
     $('#w-avg', el).textContent = sents.length ? Math.round(wc / sents.length) : 0;
     $('#w-bar', el).style.width = Math.min(100, wc / min * 100) + '%';
     $('#w-bar', el).style.background = wc >= min ? 'var(--ok)' : 'var(--accent)';
-    $('#w-min', el).innerHTML = wc >= min ? `<span class="ok">✓ Minimum of ${min} words reached.</span>` : `<span class="muted">${min - wc} more words to reach ${min}.</span>`;
+    $('#w-min', el).innerHTML = wc >= min ? `<span class="ok">Minimum of ${min} words reached.</span>` : `<span class="muted">${min - wc} more words to reach ${min}.</span>`;
 
     const flags = [];
     if (!wc) { $('#w-flags', el).innerHTML = '<li class="muted">Start writing to see checks.</li>'; return; }
@@ -136,7 +138,7 @@
     const long = sents.filter(s => words(s).length > 40).length;
     if (long) flags.push(`<span class="warn">!</span> ${long} very long sentence(s) over 40 words. Check punctuation.`);
     if (flags.length === 1 && flags[0].includes('ok')) flags.push('<span class="ok">✓</span> No style problems spotted.');
-    $('#w-flags', el).innerHTML = flags.map(f => `<li>${f}</li>`).join('');
+    $('#w-flags', el).innerHTML = flags.map(f => { const m = f.match(/^<span class="(ok|warn|bad)">(.)<\/span>\s*([\s\S]*)$/); return m ? `<li class="${m[1]}"><span class="tag" aria-hidden="true">${m[2]}</span><span><span class="sr">${{ ok: 'Good: ', warn: 'Check: ', bad: 'Fix: ' }[m[1]]}</span>${m[3]}</span></li>` : `<li>${f}</li>`; }).join('');
   }
 
   Kit.tool('writing', { title: 'Writing Pad', render, stop() { pause(); } });

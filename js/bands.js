@@ -22,41 +22,42 @@
 
   function render(root) {
     el = root;
-    const crit = (id, names, vals) => names.map((n, i) => `<div><label class="f">${n}</label><select data-c="${id}" data-i="${i}">${bandOpts(vals[i])}</select></div>`).join('');
-    root.innerHTML = head('Band Calculator', 'Convert raw scores to bands and work out the overall result.', '<span class="pill">Estimates for practice use</span>') + `
-      <div class="grid g2">
-        <section class="card">
-          <h2>🎧 Listening</h2>
-          <label class="f">Correct answers (out of 40)</label>
-          <input type="number" id="b-lis" min="0" max="40" value="${s.lis}">
-          <div class="band-out" style="margin-top:12px"><span class="band-big" id="b-lisb"></span><span class="muted">band</span></div>
-        </section>
-        <section class="card">
-          <div class="row spread"><h2 style="margin:0">📖 Reading</h2>
-            <div class="seg" id="b-rtype"><button data-r="academic">Academic</button><button data-r="general">General Training</button></div></div>
-          <label class="f" style="margin-top:10px">Correct answers (out of 40)</label>
-          <input type="number" id="b-read" min="0" max="40" value="${s.read}">
-          <div class="band-out" style="margin-top:12px"><span class="band-big" id="b-readb"></span><span class="muted">band</span></div>
-        </section>
-        <section class="card">
-          <h2>✍ Writing</h2>
-          <h3 class="muted">Task 1</h3><div class="grid g2">${crit('w1', W_CRIT, s.w1)}</div>
-          <h3 class="muted" style="margin-top:12px">Task 2 <span class="small">(counts double)</span></h3><div class="grid g2">${crit('w2', W_CRIT, s.w2)}</div>
-          <div class="band-out" style="margin-top:12px"><span class="band-big" id="b-wb"></span><span class="muted" id="b-wnote"></span></div>
-        </section>
-        <section class="card">
-          <h2>🎤 Speaking</h2>
-          <div class="grid g2">${crit('sp', S_CRIT, s.sp)}</div>
-          <div class="band-out" style="margin-top:12px"><span class="band-big" id="b-sb"></span><span class="muted">band (average of four criteria)</span></div>
-        </section>
-      </div>
-      <section class="card" style="margin-top:16px">
+    const crit = (id, names, vals) => names.map((n, i) => `<div><label class="f" for="c-${id}-${i}">${n}</label><select id="c-${id}-${i}" data-c="${id}" data-i="${i}">${bandOpts(vals[i])}</select></div>`).join('');
+    const sh = (ic, t) => `<div class="skill-h"><span class="head-icon">${Kit.icon(ic, 'sm')}</span><h2 style="margin:0">${t}</h2></div>`;
+    root.innerHTML = head('target', 'Band Calculator', 'Convert raw scores to bands and work out the overall result.', '<span class="pill">Estimates for practice use</span>') + `
+      <section class="card overall" style="margin-bottom:18px" aria-live="polite">
         <div class="row spread">
-          <div><h2 style="margin:0">Overall band</h2><p class="muted small" style="margin:4px 0 0" id="b-calc"></p></div>
-          <div class="band-big" id="b-overall" style="font-size:72px"></div>
+          <div><h2 style="margin:0">Overall band</h2><p class="muted small" style="margin-top:6px" id="b-calc"></p></div>
+          <div class="band-big" id="b-overall"></div>
         </div>
       </section>
-      <details class="card" style="margin-top:16px"><summary><b>How it is calculated</b></summary>
+      <div class="grid g2">
+        <section class="card">
+          <div class="card-head">${sh('headphones', 'Listening')}</div>
+          <label class="f" for="b-lis">Correct answers (out of 40)</label>
+          <input type="number" class="num-big" id="b-lis" min="0" max="40" inputmode="numeric" value="${s.lis}">
+          <div class="band-out"><span class="band-big" id="b-lisb"></span><span class="muted">band</span></div>
+        </section>
+        <section class="card">
+          <div class="card-head">${sh('book', 'Reading')}
+            <div class="seg" id="b-rtype" role="group" aria-label="Reading test type"><button data-r="academic">Academic</button><button data-r="general">General</button></div></div>
+          <label class="f" for="b-read">Correct answers (out of 40)</label>
+          <input type="number" class="num-big" id="b-read" min="0" max="40" inputmode="numeric" value="${s.read}">
+          <div class="band-out"><span class="band-big" id="b-readb"></span><span class="muted">band</span></div>
+        </section>
+        <section class="card">
+          <div class="card-head">${sh('pen', 'Writing')}</div>
+          <h3 class="muted">Task 1</h3><div class="grid g2" style="gap:12px">${crit('w1', W_CRIT, s.w1)}</div>
+          <h3 class="muted" style="margin-top:16px">Task 2 <span class="tiny">(counts double)</span></h3><div class="grid g2" style="gap:12px">${crit('w2', W_CRIT, s.w2)}</div>
+          <div class="band-out"><span class="band-big" id="b-wb"></span><span class="muted small" id="b-wnote"></span></div>
+        </section>
+        <section class="card">
+          <div class="card-head">${sh('mic', 'Speaking')}</div>
+          <div class="grid g2" style="gap:12px">${crit('sp', S_CRIT, s.sp)}</div>
+          <div class="band-out"><span class="band-big" id="b-sb"></span><span class="muted small">band · average of four criteria</span></div>
+        </section>
+      </div>
+      <details class="card" style="margin-top:18px"><summary>How it is calculated</summary>
         <ul class="small">
           <li>Listening and Reading use the commonly published 40-question conversion tables. Real cut-offs can shift by a mark between test versions.</li>
           <li>Writing: each task is the average of its four criteria. Task 2 is weighted twice as much as Task 1, and the result is rounded down to the nearest half band.</li>
@@ -77,7 +78,7 @@
 
   function calc() {
     store.set('bands', s);
-    $$('[data-r]', el).forEach(b => b.classList.toggle('on', b.dataset.r === s.rtype));
+    $$('[data-r]', el).forEach(b => { b.classList.toggle('on', b.dataset.r === s.rtype); b.setAttribute('aria-pressed', b.dataset.r === s.rtype); });
     const L = rawToBand(s.lis, 'listening'), R = rawToBand(s.read, s.rtype);
     const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
     const t1 = avg(s.w1), t2 = avg(s.w2);

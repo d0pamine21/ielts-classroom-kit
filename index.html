@@ -2,35 +2,83 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IELTS Classroom Kit</title>
+<meta name="description" content="Free offline IELTS classroom tools: exam timer, speaking cue cards, writing pad, band calculator, name picker, pairs and vocabulary.">
+<meta name="theme-color" content="#14263f">
+<script>/* apply saved theme before paint to avoid a flash */
+  try { const t = localStorage.getItem('ik.theme'); if (t) document.documentElement.dataset.theme = JSON.parse(t); } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c2410c'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-weight='800' font-size='14' fill='white' text-anchor='middle'%3EIK%3C/text%3E%3C/svg%3E">
 </head>
 <body>
+<!-- Icon sprite: simple 24px stroke icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2"/><path d="M9.5 2.5h5"/><path d="m18.5 6.5 1.5-1.5"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5v4"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7.5 18.5 3.5 19.5l1-4z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+    <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2.5 4.5h6a3.5 3.5 0 0 1 3.5 3.5v12.5a2.5 2.5 0 0 0-2.5-2.5h-7z"/><path d="M21.5 4.5h-6A3.5 3.5 0 0 0 12 8v12.5a2.5 2.5 0 0 1 2.5-2.5h7z"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3.5 18v-6a8.5 8.5 0 0 1 17 0v6"/><rect x="2.5" y="13.5" width="5" height="7" rx="2"/><rect x="16.5" y="13.5" width="5" height="7" rx="2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="m5 5 9 7-9 7z"/><path d="M19 5v14"/></symbol>
+    <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3.5c2 0 3.2 1 4.3 2.7l2.4 3.6c1.1 1.7 2.3 2.7 4.3 2.7H21"/><path d="m18 12 3 3-3 3"/><path d="M3 18h3.5c1.5 0 2.5-.6 3.4-1.6"/><path d="M14.1 7.6C15 6.6 16 6 17.5 6H21"/><path d="m18 3 3 3-3 3"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#view">Skip to content</a>
 <div class="app">
-  <aside class="side">
-    <div class="brand">
-      <span class="brand-mark">IK</span>
-      <div><strong>IELTS Classroom Kit</strong><small>Works offline · no sign-in</small></div>
-    </div>
+  <aside class="side" aria-label="Tools">
+    <a class="brand" href="#home">
+      <span class="brand-mark" aria-hidden="true">IK</span>
+      <span><strong>IELTS Classroom Kit</strong><small>Free · offline · no sign-in</small></span>
+    </a>
     <nav id="nav">
+      <a href="#home" data-tool="home"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
       <p class="nav-group">Exam practice</p>
-      <a href="#timer" data-tool="timer"><span>⏱</span>Exam Timer</a>
-      <a href="#speaking" data-tool="speaking"><span>🎤</span>Speaking Cards</a>
-      <a href="#writing" data-tool="writing"><span>✍</span>Writing Pad</a>
-      <a href="#bands" data-tool="bands"><span>🎯</span>Band Calculator</a>
+      <a href="#timer" data-tool="timer"><svg class="ic"><use href="#i-timer"/></svg><span>Exam Timer</span></a>
+      <a href="#speaking" data-tool="speaking"><svg class="ic"><use href="#i-mic"/></svg><span>Speaking</span></a>
+      <a href="#writing" data-tool="writing"><svg class="ic"><use href="#i-pen"/></svg><span>Writing</span></a>
+      <a href="#bands" data-tool="bands"><svg class="ic"><use href="#i-target"/></svg><span>Band Calculator</span></a>
       <p class="nav-group">Classroom</p>
-      <a href="#picker" data-tool="picker"><span>🎡</span>Name Picker</a>
-      <a href="#pairs" data-tool="pairs"><span>👥</span>Pairs &amp; Groups</a>
-      <a href="#vocab" data-tool="vocab"><span>📚</span>Vocabulary</a>
+      <a href="#picker" data-tool="picker"><svg class="ic"><use href="#i-wheel"/></svg><span>Name Picker</span></a>
+      <a href="#pairs" data-tool="pairs"><svg class="ic"><use href="#i-users"/></svg><span>Pairs &amp; Groups</span></a>
+      <a href="#vocab" data-tool="vocab"><svg class="ic"><use href="#i-book"/></svg><span>Vocabulary</span></a>
     </nav>
-    <p class="side-foot">Class list and word sets are saved in this browser only.</p>
+    <div class="side-foot">
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch colour theme">
+        <svg class="ic"><use href="#i-moon"/></svg><span>Dark mode</span>
+      </button>
+      <p>Class lists, word sets and drafts stay in this browser.</p>
+    </div>
   </aside>
-  <main id="view"></main>
+  <main id="view" tabindex="-1"></main>
 </div>
 
 <script src="js/core.js"></script>
 <script src="js/data.js"></script>
+<script src="js/home.js"></script>
 <script src="js/timer.js"></script>
 <script src="js/speaking.js"></script>
 <script src="js/writing.js"></script>

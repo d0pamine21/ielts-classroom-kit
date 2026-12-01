@@ -1,4 +1,4 @@
-/* Core: routing, storage, helpers, sound. Each tool registers itself with Kit.tool(name, {title, render(el), stop?}). */
+/* Core: routing, storage, helpers, icons, theme, sound. Each tool registers itself with Kit.tool(name, {title, render(el), stop?}). */
 window.Kit = (function () {
   const tools = {};
   let current = null;
@@ -9,6 +9,7 @@ window.Kit = (function () {
   const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   const fmt = secs => { secs = Math.max(0, Math.ceil(secs)); const m = Math.floor(secs / 60), s = secs % 60; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
+  const icon = (name, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
   const store = {
     get(key, fallback) { try { const v = localStorage.getItem('ik.' + key); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
@@ -37,26 +38,54 @@ window.Kit = (function () {
     } catch { /* no audio available */ }
   }
 
-  function head(title, sub, right = '') {
-    return `<div class="head"><div><h1>${title}</h1><p>${sub}</p></div><div class="row">${right}</div></div>`;
+  // Page header: icon tile + title + subtitle, with optional controls on the right.
+  function head(iconName, title, sub, right = '') {
+    return `<header class="head"><div class="head-title"><span class="head-icon">${icon(iconName, 'lg')}</span>
+      <div><h1>${title}</h1><p>${sub}</p></div></div>${right ? `<div class="row">${right}</div>` : ''}</header>`;
+  }
+
+  // Theme: explicit choice wins, otherwise follow the system setting.
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const theme = () => document.documentElement.dataset.theme || (mq.matches ? 'dark' : 'light');
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    const btn = $('#theme-btn');
+    if (btn) {
+      btn.innerHTML = icon(t === 'dark' ? 'sun' : 'moon') + `<span>${t === 'dark' ? 'Light mode' : 'Dark mode'}</span>`;
+      btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    const meta = $('meta[name=theme-color]'); if (meta) meta.content = t === 'dark' ? '#0a111a' : '#14263f';
+    window.dispatchEvent(new Event('themechange'));
   }
 
   function route() {
-    const name = (location.hash || '#timer').slice(1);
-    const t = tools[name] || tools.timer;
+    const name = (location.hash || '#home').slice(1);
+    const key = tools[name] ? name : 'home';
+    const t = tools[key];
     if (current && current.stop) current.stop();
     current = t;
-    $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.tool === (tools[name] ? name : 'timer')));
+    $$('#nav a').forEach(a => {
+      const on = a.dataset.tool === key;
+      a.classList.toggle('on', on);
+      on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+      if (on && window.innerWidth <= 860) a.scrollIntoView({ inline: 'center', block: 'nearest' });
+    });
     const view = $('#view');
     view.innerHTML = '';
-    document.title = t.title + ' · IELTS Classroom Kit';
+    document.title = (key === 'home' ? '' : t.title + ' · ') + 'IELTS Classroom Kit';
     t.render(view);
     window.scrollTo(0, 0);
   }
 
   return {
-    $, $$, esc, shuffle, pick, fmt, store, roster, beep, head,
+    $, $$, esc, shuffle, pick, fmt, icon, store, roster, beep, head, theme,
     tool(name, def) { tools[name] = def; },
-    start() { window.addEventListener('hashchange', route); route(); }
+    start() {
+      applyTheme(theme());
+      $('#theme-btn').onclick = () => { const t = theme() === 'dark' ? 'light' : 'dark'; store.set('theme', t); applyTheme(t); };
+      mq.addEventListener && mq.addEventListener('change', () => { if (!store.get('theme', null)) applyTheme(mq.matches ? 'dark' : 'light'); });
+      window.addEventListener('hashchange', route);
+      route();
+    }
   };
 })();

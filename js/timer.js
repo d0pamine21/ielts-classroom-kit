@@ -22,30 +22,32 @@
   function render(root) {
     el = root;
     const groups = [...new Set(PRESETS.map(p => p.group))];
-    root.innerHTML = head('Exam Timer', 'Real IELTS timings for every paper. Sequences move to the next stage on their own.',
-      `<button class="btn" id="t-fs">⛶ Fullscreen</button>`) + `
-      <div class="grid g2" style="grid-template-columns:1.5fr 1fr">
-        <section class="card timer-stage" id="t-stage">
+    root.innerHTML = head('timer', 'Exam Timer', 'Real IELTS timings for every paper. Sequences move to the next stage on their own.',
+      `<button class="btn" id="t-fs">${Kit.icon('expand')} Fullscreen</button>`) + `
+      <div class="grid split-60">
+        <section class="card timer-stage" id="t-stage" aria-live="off">
           <div class="stage" id="t-label"></div>
-          <div class="clock" id="t-clock">05:00</div>
-          <div class="bar"><i id="t-bar"></i></div>
+          <div class="clock" id="t-clock" role="timer">05:00</div>
+          <div class="bar" aria-hidden="true"><i id="t-bar"></i></div>
           <div class="steps" id="t-steps"></div>
-          <div class="row" style="justify-content:center;margin-top:16px">
+          <div class="controls">
+            <button class="btn primary wide" id="t-go">Start</button>
+            <button class="btn" id="t-reset">Reset</button>
+            <button class="btn" id="t-skip">Next stage ${Kit.icon('skip', 'sm')}</button>
+          </div>
+          <div class="controls" style="margin-top:8px">
             <button class="btn sm" data-add="-60">−1 min</button>
             <button class="btn sm" data-add="-10">−10 s</button>
-            <button class="btn primary" id="t-go" style="min-width:120px">Start</button>
-            <button class="btn" id="t-reset">Reset</button>
-            <button class="btn" id="t-skip" title="Next stage">Skip ▸</button>
             <button class="btn sm" data-add="10">+10 s</button>
             <button class="btn sm" data-add="60">+1 min</button>
           </div>
-          <p class="muted small" style="text-align:center;margin:12px 0 0">Space = start/pause · R = reset · N = next stage. One beep at 1 minute left, three at the end of each stage.</p>
+          <p class="kbd-hint"><kbd>Space</kbd> start/pause · <kbd>R</kbd> reset · <kbd>N</kbd> next stage · one beep at 1 minute left, three at the end of a stage</p>
         </section>
         <section class="card">
-          ${groups.map(g => `<h3>${g}</h3><div class="presets" style="margin-bottom:14px">${PRESETS.map((p, i) => p.group === g ?
-            `<button class="btn preset" data-p="${i}"><b>${esc(p.name)}</b><small>${esc(p.note)}</small></button>` : '').join('')}</div>`).join('')}
+          ${groups.map(g => `<h3>${g}</h3><div class="presets">${PRESETS.map((p, i) => p.group === g ?
+            `<button class="preset" data-p="${i}" aria-pressed="false"><b>${esc(p.name)}</b><small>${esc(p.note)}</small></button>` : '').join('')}</div>`).join('')}
           <h3>Custom</h3>
-          <div class="row"><input type="number" id="t-min" min="0" max="180" value="5" style="width:90px"> <span class="muted">min</span>
+          <div class="row"><label class="sr" for="t-min">Minutes</label><input type="number" id="t-min" min="0" max="180" value="5" style="width:100px"> <span class="muted">minutes</span>
             <button class="btn" id="t-set">Set</button></div>
         </section>
       </div>`;
@@ -71,7 +73,7 @@
   function load(s, btn) {
     pause();
     steps = s.map(x => x.slice()); idx = 0; remaining = steps[0][1]; warned = false;
-    $$('[data-p]', el).forEach(b => b.classList.toggle('on', b === btn));
+    $$('[data-p]', el).forEach(b => { b.classList.toggle('on', b === btn); b.setAttribute('aria-pressed', b === btn); });
     draw();
   }
 
