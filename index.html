@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IELTS Classroom Kit</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="brand-mark">IK</span>
+      <div><strong>IELTS Classroom Kit</strong><small>Works offline · no sign-in</small></div>
+    </div>
+    <nav id="nav">
+      <p class="nav-group">Exam practice</p>
+      <a href="#timer" data-tool="timer"><span>⏱</span>Exam Timer</a>
+      <a href="#speaking" data-tool="speaking"><span>🎤</span>Speaking Cards</a>
+      <a href="#writing" data-tool="writing"><span>✍</span>Writing Pad</a>
+      <a href="#bands" data-tool="bands"><span>🎯</span>Band Calculator</a>
+      <p class="nav-group">Classroom</p>
+      <a href="#picker" data-tool="picker"><span>🎡</span>Name Picker</a>
+      <a href="#pairs" data-tool="pairs"><span>👥</span>Pairs &amp; Groups</a>
+      <a href="#vocab" data-tool="vocab"><span>📚</span>Vocabulary</a>
+    </nav>
+    <p class="side-foot">Class list and word sets are saved in this browser only.</p>
+  </aside>
+  <main id="view"></main>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/speaking.js"></script>
+<script src="js/writing.js"></script>
+<script src="js/bands.js"></script>
+<script src="js/picker.js"></script>
+<script src="js/pairs.js"></script>
+<script src="js/vocab.js"></script>
+<script>Kit.start();</script>
+</body>
+</html>
