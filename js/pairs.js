@@ -1,12 +1,12 @@
 /* Pairs & groups: random speaking pairs with examiner/candidate roles, or groups of a chosen size or count. */
 (function () {
   const { $, $$, esc, head, roster, shuffle, store } = Kit;
-  let el, mode = store.get('pairs.mode', 'pairs'), size = store.get('pairs.size', 4), absent = new Set(), result = null;
+  let el, mode = store.get('pairs.mode', 'pairs'), size = store.get('pairs.size', 4), absent = Kit.absent, result = null;
 
   function render(root) {
     el = root;
     root.innerHTML = head('users', 'Pairs & Groups', 'Make random speaking pairs or discussion groups from your class list.') + `
-      <div class="grid split-side" style="grid-template-columns:minmax(0,340px) minmax(0,1fr)">
+      <div class="grid split-side">
         <section class="card">
           <h2>How to split</h2>
           <div class="seg" role="group" aria-label="Grouping mode" style="margin-bottom:14px;display:flex">

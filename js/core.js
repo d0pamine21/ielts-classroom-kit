@@ -24,6 +24,19 @@ window.Kit = (function () {
     parse(text) { return text.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean); }
   };
 
+  // Today's absences, shared by Pairs & Groups and the activities (not saved between visits).
+  const absent = new Set();
+  const present = () => roster.get().filter(n => !absent.has(n));
+  // Renders tappable name chips into `box`; tapping toggles absent and calls onChange().
+  function attendance(box, onChange) {
+    box.innerHTML = roster.get().map(n => `<button type="button" class="${absent.has(n) ? 'out' : ''}" data-n="${esc(n)}" aria-pressed="${absent.has(n)}" aria-label="${esc(n)}${absent.has(n) ? ', absent' : ''}">${esc(n)}</button>`).join('');
+    [...box.querySelectorAll('button')].forEach(b => b.onclick = () => {
+      const n = b.dataset.n; absent.has(n) ? absent.delete(n) : absent.add(n);
+      const out = absent.has(n); b.classList.toggle('out', out); b.setAttribute('aria-pressed', out); b.setAttribute('aria-label', n + (out ? ', absent' : ''));
+      onChange && onChange();
+    });
+  }
+
   let audioCtx = null;
   function beep(times = 1, freq = 880, dur = 0.18) {
     try {
@@ -78,7 +91,7 @@ window.Kit = (function () {
   }
 
   return {
-    $, $$, esc, shuffle, pick, fmt, icon, store, roster, beep, head, theme,
+    $, $$, esc, shuffle, pick, fmt, icon, store, roster, absent, present, attendance, beep, head, theme,
     tool(name, def) { tools[name] = def; },
     start() {
       applyTheme(theme());

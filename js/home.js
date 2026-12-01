@@ -12,7 +12,12 @@
     ['pairs', 'users', 'Pairs & Groups', 'Examiner and candidate pairs, or random discussion groups.'],
     ['vocab', 'book', 'Vocabulary', 'Topic word sets as flashcards or a quick quiz. Add your own.']
   ];
-  const tile = ([k, ic, t, d], navy) => `<a class="tile ${navy ? 'navy' : ''}" href="#${k}">
+  const ACTS = [
+    ['speed', 'chat', 'Speed Dating', 'Two rows of partners. The outer row moves each round, with a question for every round.'],
+    ['stations', 'rotate', 'Station Rotation', 'Groups rotate around skill stations on a timer, with a full rotation plan.'],
+    ['gallery', 'frame', 'Gallery Walk', 'Groups move between posters or essays, take roles and leave feedback.']
+  ];
+  const tile =([k, ic, t, d], navy) => `<a class="tile ${navy ? 'navy' : ''}" href="#${k}">
       <span class="head-icon">${icon(ic)}</span><h3>${t}</h3><p>${d}</p>
       <span class="go">Open ${icon('arrow', 'sm')}</span></a>`;
 
@@ -36,7 +41,9 @@
         <h2 class="section-title">Exam practice</h2>
         <div class="tiles">${TOOLS.map(t => tile(t)).join('')}</div>
         <h2 class="section-title">Classroom</h2>
-        <div class="tiles three">${CLASS.map(t => tile(t, true)).join('')}</div>`;
+        <div class="tiles three">${CLASS.map(t => tile(t, true)).join('')}</div>
+        <h2 class="section-title">Activities</h2>
+        <div class="tiles three">${ACTS.map(t => tile(t)).join('')}</div>`;
     }
   });
 })();
