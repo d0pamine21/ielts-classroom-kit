@@ -96,6 +96,11 @@ window.Kit = (function () {
     start() {
       applyTheme(theme());
       $('#theme-btn').onclick = () => { const t = theme() === 'dark' ? 'light' : 'dark'; store.set('theme', t); applyTheme(t); };
+      $('#wipe-btn').onclick = () => {
+        if (!confirm('Delete the class list, your word sets, writing drafts and settings saved in this browser? This cannot be undone.')) return;
+        try { Object.keys(localStorage).filter(k => k.startsWith('ik.')).forEach(k => localStorage.removeItem(k)); } catch { /* storage blocked */ }
+        location.reload();
+      };
       mq.addEventListener && mq.addEventListener('change', () => { if (!store.get('theme', null)) applyTheme(mq.matches ? 'dark' : 'light'); });
       window.addEventListener('hashchange', route);
       route();
